@@ -1,0 +1,47 @@
+%TF.GenerationSoftware,KiCad,Pcbnew,10.0.1*%
+%TF.CreationDate,2026-12-21T06:37:50+02:00*%
+%TF.ProjectId,PewCB.Dense.5x5,50657743-422e-4446-956e-73652e357835,rev?*%
+%TF.SameCoordinates,Original*%
+%TF.FileFunction,Soldermask,Bot*%
+%TF.FilePolarity,Negative*%
+%FSLAX46Y46*%
+G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
+G04 Created by KiCad (PCBNEW 10.0.1) date 2026-12-21 06:37:50*
+%MOMM*%
+%LPD*%
+G01*
+G04 APERTURE LIST*
+G04 Aperture macros list*
+%AMHorizOval*
+0 Thick line with rounded ends*
+0 $1 width*
+0 $2 $3 position (X,Y) of the first rounded end (center of the circle)*
+0 $4 $5 position (X,Y) of the second rounded end (center of the circle)*
+0 Add line between two ends*
+20,1,$1,$2,$3,$4,$5,0*
+0 Add two circle primitives to create the rounded ends*
+1,1,$1,$2,$3*
+1,1,$1,$4,$5*%
+G04 Aperture macros list end*
+%ADD10C,0.000000*%
+%ADD11HorizOval,4.200000X0.070711X-0.070711X-0.070711X0.070711X0*%
+%ADD12HorizOval,4.200000X0.070711X0.070711X-0.070711X-0.070711X0*%
+G04 APERTURE END LIST*
+D10*
+G36*
+X-41910000Y39370000D02*
+G01*
+X-41910000Y41910000D01*
+X-39370000Y41910000D01*
+X-41910000Y39370000D01*
+G37*
+D11*
+%TO.C,*%
+X-38100000Y38100000D03*
+D12*
+X-38100000Y-38100000D03*
+X38100000Y38100000D03*
+D11*
+X38100000Y-38100000D03*
+%TD*%
+M02*

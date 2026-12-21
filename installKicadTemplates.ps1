@@ -1,58 +1,59 @@
-# KiCad user templates folders - auto-detected, falls back to hardcoded path
-$hardcodedTemplatesDir = "C:\Users\ruddy\Documents\KiCad\10.0\template"
+param([string]$TemplatesDirectory)
 
-$kicadDocsBase = Join-Path $env:USERPROFILE "Documents\KiCad"
-$templatesDirs = @()
+$ErrorActionPreference = 'Stop'
 
-if (Test-Path $kicadDocsBase) {
-    $templatesDirs = Get-ChildItem -Path $kicadDocsBase -Directory |
-        Where-Object { Test-Path (Join-Path $_.FullName "template") } |
-        Sort-Object {
+if (-not $TemplatesDirectory) {
+    $documents = [Environment]::GetFolderPath('MyDocuments', 'DoNotVerify')
+    if (-not $documents) {
+        throw 'Could not locate Documents. Specify -TemplatesDirectory explicitly.'
+    }
+
+    $kicadDocsBase = Join-Path $documents 'KiCad'
+    $latest = if (Test-Path -LiteralPath $kicadDocsBase -PathType Container) {
+        Get-ChildItem -LiteralPath $kicadDocsBase -Directory | ForEach-Object {
             $version = $null
-            if ([Version]::TryParse($_.Name, [ref]$version)) {
-                $version
+            if ([Version]::TryParse($_.Name, [ref]$version) -and $version.Major -ge 10) {
+                [pscustomobject]@{ Directory = $_.FullName; Version = $version }
             }
-            else {
-                [Version]"0.0"
-            }
-        } |
-        ForEach-Object { Join-Path $_.FullName "template" }
-}
-
-if (-not $templatesDirs) {
-    $templatesDirs = @($hardcodedTemplatesDir)
-}
-
-$templatesDirs = $templatesDirs | Where-Object { Test-Path $_ } | Select-Object -Unique
-
-if (-not $templatesDirs) {
-    Write-Error "No KiCad templates folders found under $kicadDocsBase or at fallback path $hardcodedTemplatesDir"
-    exit 1
-}
-
-Write-Host "KiCad templates folders detected:"
-$templatesDirs | ForEach-Object { Write-Host " - $_" }
-
-$rootDir = $PSScriptRoot
-
-Get-ChildItem -Path $rootDir -Directory -Filter "PewCB.*" | ForEach-Object {
-    $blank = $_
-    $kicadSrc = Join-Path $blank.FullName "Kicad"
-
-    if (-not (Test-Path $kicadSrc)) {
-        Write-Host "[$($blank.Name)] No Kicad subfolder, skipping."
-        return
+        } | Sort-Object Version -Descending | Select-Object -First 1
     }
+    if (-not $latest) {
+        throw "No KiCad 10 or newer user directory found under '$kicadDocsBase'. Open KiCad first or specify -TemplatesDirectory."
+    }
+    $TemplatesDirectory = Join-Path $latest.Directory 'template'
+}
 
-    foreach ($templatesDir in $templatesDirs) {
-        $dest = Join-Path $templatesDir $blank.Name
+$blanksDirectory = Join-Path $PSScriptRoot 'Blanks'
+$templates = @(Get-ChildItem -LiteralPath $blanksDirectory -Directory -Filter 'PewCB.*' | ForEach-Object {
+    $source = Join-Path $_.FullName 'KiCad'
+    if (Test-Path -LiteralPath (Join-Path $source 'meta/info.html') -PathType Leaf) {
+        [pscustomobject]@{ Name = $_.Name; Source = $source }
+    }
+})
+if (-not $templates.Count) {
+    throw "No KiCad project templates found under '$blanksDirectory'."
+}
 
-        if (Test-Path $dest) {
-            Remove-Item $dest -Recurse -Force
-            Write-Host "[$($blank.Name)] Removed existing template from $templatesDir"
+foreach ($template in $templates) {
+    $name = $template.Name
+    foreach ($file in "$name.kicad_pcb", "$name.kicad_pro", "$name.kicad_dru", 'meta/icon.png', 'meta/image.svg') {
+        if (-not (Test-Path -LiteralPath (Join-Path $template.Source $file) -PathType Leaf)) {
+            throw "Template '$name' is missing '$file'."
         }
-
-        Copy-Item -Path $kicadSrc -Destination $dest -Recurse
-        Write-Host "[$($blank.Name)] Installed to $dest"
     }
+}
+
+[void][System.IO.Directory]::CreateDirectory($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($TemplatesDirectory))
+foreach ($template in $templates) {
+    $dest = Join-Path $TemplatesDirectory $template.Name
+    $sourcePath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($template.Source)
+    $destPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($dest)
+    if ($sourcePath -eq $destPath -or $sourcePath.StartsWith($destPath + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Installation destination '$dest' overlaps the template source."
+    }
+    if (Test-Path -LiteralPath $dest) {
+        Remove-Item -LiteralPath $dest -Recurse -Force
+    }
+    Copy-Item -LiteralPath $template.Source -Destination $dest -Recurse
+    Write-Host "[$($template.Name)] Installed to $dest"
 }

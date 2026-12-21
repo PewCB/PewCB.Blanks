@@ -1,0 +1,6 @@
+(version 1)
+
+(rule "Outside original blank boundary"
+    (severity error)
+    (condition "(A.Type != 'Zone' || A.Name != 'PewCB_BlankBoundary') && (A.existsOnLayer('F.Cu') || A.existsOnLayer('B.Cu') || A.existsOnLayer('F.SilkS') || A.existsOnLayer('B.SilkS') || A.existsOnLayer('F.Mask') || A.existsOnLayer('B.Mask')) && !A.enclosedByArea('PewCB_BlankBoundary')")
+    (constraint disallow track via pad zone graphic text))
