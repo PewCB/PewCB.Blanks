@@ -1,4 +1,4 @@
 # Stencil sheets
 
-- **Material:** Tin (Sn) >99.5% 
+- **Material:** Tin (Sn) 99.9% 
 - **Thickness:** 0.1mm
