@@ -1,0 +1,30 @@
+﻿[Design]
+Version=1.0
+DefaultConfiguration=Sources
+DefaultPcbProtel=1
+ConstraintManagerFlow=0
+
+[Document1]
+DocumentPath=PewCB.Blank.Dense.1x1.PcbDoc
+DocumentUniqueId=FCLXUZHE
+AnnotationEnabled=1
+AnnotateStartValue=1
+AnnotateScope=All
+AnnotateOrder=-1
+
+[Configuration1]
+Name=Sources
+ParameterCount=0
+OutputJobsCount=0
+
+[OutputGroup1]
+Name=Fabrication Outputs
+OutputType1=Gerber X2
+OutputName1=Gerber X2 Files
+OutputDocumentPath1=
+OutputVariantName1=[No Variations]
+OutputDefault1=0
+Configuration1_Name1=ForceUpdateSettings
+Configuration1_Item1=False
+Configuration1_Name2=OutputConfigurationParameter1
+Configuration1_Item2=BoardID=FCLXUZHE|FileComment=|FileSubject=Autodetect|GenerateDRCRulesFile=False|GenerateReports=False|GerberUnit=Metric|IncludeUnconnectedMidLayerPads=True|MergePadAndRegion=False|MinusApertureTolerance=40|NumberOfDecimals=5|OptimizeChangeLocationCommands=True|OutputFormat=Single|PlotBoardProfile=False|PlotDrillDrawingPairs=False|PlotDrillGuidePairs=False|PlotNPTHPairs=True|PlotPTHPairs=True|PlotX2.Set=SerializeLayerHash.Version~2,ClassName~TPlotLayerStateArray,16777217~1,16842751~1,16973830~1,16973831~1,16973832~1,16973833~1,16973834~1,16973835~1|PlusApertureTolerance=40|Record=GerberX2View|Sorted=False|DocumentPath=PewCB.Blank.Dense.1x1.PcbDoc
